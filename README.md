@@ -8,7 +8,11 @@
 | **砖了个砖** | 10×14 图标棋盘，把整串砖推入空格，撞上同图案即双双消除 | 140 块全清，实测 20 秒 |
 
 <p align="center">
-  <img src="docs/heleshi-122.png" width="260" alt="合了个十结算页">
+  <img src="docs/heleshi-128.jpg" width="230" alt="合了个十：128 分登顶">
+  <img src="docs/heleshi-run.jpg" width="500" alt="运行中的控制台与棋盘">
+</p>
+<p align="center">
+  <sub>左：128 分登顶结算　·　右：运行中，控制台与棋盘互不干扰</sub>
 </p>
 
 ## 特性
