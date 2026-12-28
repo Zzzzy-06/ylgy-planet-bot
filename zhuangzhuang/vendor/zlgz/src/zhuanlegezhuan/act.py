@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import time
 import ctypes
+from ctypes import wintypes
 
 from zhuanlegezhuan.board import Move
 from zhuanlegezhuan.capture import WindowShot
@@ -14,12 +15,33 @@ user32 = ctypes.windll.user32
 MOUSEEVENTF_LEFTDOWN = 0x0002
 MOUSEEVENTF_LEFTUP = 0x0004
 SW_RESTORE = 9
+HWND_TOPMOST = -1
+HWND_NOTOPMOST = -2
+SWP_NOSIZE = 0x0001
+SWP_NOMOVE = 0x0002
+SWP_NOACTIVATE = 0x0010
 
 
 def _foreground(hwnd: int) -> None:
+    """把游戏窗口提到前台并置顶，避免点击落到盖在上面的窗口。"""
     user32.ShowWindow(hwnd, SW_RESTORE)
+    user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
     user32.SetForegroundWindow(hwnd)
     time.sleep(0.01)
+    if user32.GetForegroundWindow() == hwnd:
+        return
+    user32.keybd_event(0x12, 0, 0, 0)          # ALT down
+    user32.SetForegroundWindow(hwnd)
+    user32.keybd_event(0x12, 0, 2, 0)          # ALT up
+
+
+def _ensure_foreground(hwnd: int) -> bool:
+    if user32.GetForegroundWindow() == hwnd:
+        return True
+    _foreground(hwnd)
+    time.sleep(0.05)
+    return user32.GetForegroundWindow() == hwnd
 
 
 def _adjacent(move: Move) -> bool:
@@ -100,6 +122,22 @@ def post_drag(shot, x0: float, y0: float, x1: float, y1: float,
         time.sleep(hold)
     _post(hwnd, 0x0202, 0, cx1, cy1)
     time.sleep(settle)
+
+
+def release_topmost(hwnd: int) -> None:
+    try:
+        user32.SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0,
+                            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
+    except Exception:
+        pass
+
+
+def click_image(shot, x: float, y: float, wait: float = 0.05) -> None:
+    """按图像坐标用真实鼠标点击（先置顶游戏窗口）。"""
+    _foreground(shot.hwnd)
+    sx, sy = shot.image_to_screen(int(x), int(y))
+    click_xy(sx, sy)
+    time.sleep(wait)
 
 
 def _cell_center(grid: Grid, row: int, col: int) -> tuple[int, int]:

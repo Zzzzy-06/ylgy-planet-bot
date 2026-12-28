@@ -108,10 +108,10 @@ def probe():
 
 
 def click_image_point(shot, x, y):
-    """按客户区坐标消息投递，命令行窗口盖在上面也不影响"""
-    from zhuanlegezhuan.act import post_click
+    """按图像坐标用真实鼠标点击（先把游戏窗口置顶，防止点到盖在上面的窗口）"""
+    from zhuanlegezhuan.act import click_image
 
-    post_click(shot, int(x), int(y))
+    click_image(shot, int(x), int(y))
 
 
 def ensure_board():
