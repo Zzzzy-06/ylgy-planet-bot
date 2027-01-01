@@ -7,6 +7,8 @@ venv/
 
 # 运行产物
 probe.png
+state_now.png
+clusters.png
 out/
 *.log
 
